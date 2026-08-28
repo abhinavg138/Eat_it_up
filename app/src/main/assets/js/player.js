@@ -16,6 +16,10 @@ class Hole {
 
         this.score        = 0;
         this.objectsEaten = 0;
+        this.carsEaten = 0;
+        this.buildingsEaten = 0;
+        this.bestCombo = 1.0;
+        this.botsEliminated = 0;
         this.alive        = true;
 
         this.comboMultiplier = 1.0;
@@ -49,6 +53,7 @@ class Hole {
         }
 
         this.comboMultiplier = Math.min(5.0, this.comboMultiplier + 0.1);
+        this.bestCombo = Math.max(this.bestCombo, this.comboMultiplier);
         this.comboTimer      = 2000;
         if (this.isPlayer) updateQuest('comboKing', this.comboMultiplier, true);
 
@@ -77,7 +82,11 @@ class Hole {
             return;
         }
 
-        if (this.isPlayer && (prop.type === 'car' || prop.type === 'ped')) updateQuest('eatCars', 1);
+        if (this.isPlayer && (prop.type === 'car' || prop.type === 'ped')) {
+            this.carsEaten++;
+            updateQuest('eatCars', 1);
+        }
+        if (this.isPlayer && (prop.type === 'house' || prop.type === 'skyscraper')) this.buildingsEaten++;
 
         this.addMass(prop.areaValue, prop.scoreValue, prop.x, prop.y);
         if (Math.random() > 0.5) spawnParticle(prop.x, prop.y, prop.color);
@@ -125,14 +134,20 @@ class Hole {
         // Movement
         const baseSpeed    = Math.max(36, 360 / Math.pow(this.radius, 0.5));
         const speedMul     = this.buffs.frenzy > 0 ? 2 : 1;
-        const moveDist     = (baseSpeed * speedMul * dt) / 1000;
+        // At large mass the camera zooms out. Compensating the player's
+        // world speed keeps thumb travel readable in screen space, while the
+        // cap prevents extreme late-game movement.
+        const zoomCompensation = this.isPlayer
+            ? Math.min(MAX_ZOOM_SPEED_COMPENSATION, 1 / Math.max(zoom, 0.4))
+            : 1;
+        const moveDist     = (baseSpeed * speedMul * zoomCompensation * dt) / 1000;
 
         if (this.isPlayer) {
             let mx = jx, my = jy;
             const mag = Math.sqrt(jx * jx + jy * jy);
             if (mag > 1) { mx /= mag; my /= mag; }
-            this.x += mx * moveDist;
-            this.y += my * moveDist;
+            this.x += mx * moveDist * MOBILE_MOVE_MULTIPLIER;
+            this.y += my * moveDist * MOBILE_MOVE_MULTIPLIER;
         } else {
             this.updateAI(dt);
             const dx = this.targetX - this.x;
@@ -302,6 +317,7 @@ class Hole {
                     if (this.isPlayer) {
                         spawnFloatingText(o.x, o.y, 'ELIMINATED', '#ef4444', 2);
                         playerKills++;
+                        this.botsEliminated++;
                         document.getElementById('killCountText').innerText = playerKills;
                     }
                 } else {

@@ -20,6 +20,7 @@ if (window.visualViewport) {
 
 initTouchControls();                      // input.js
 renderQuests();                           // quests.js
+renderProgression();                      // progression.js
 
 // ---- SKIN SELECTOR ---------------------------------------------
 document.querySelectorAll('.skin-btn').forEach(btn => {
@@ -48,3 +49,12 @@ document.getElementById('gameOverMenuBtn').addEventListener('click',  quitToMenu
 document.getElementById('resumeBtn').addEventListener(      'click',  togglePause);
 document.getElementById('quitBtn').addEventListener(        'click',  quitToMenu);
 document.getElementById('pauseGameBtn').addEventListener(   'click',  togglePause);
+
+// A WebView can be backgrounded without delivering a touchend. Clear direction
+// immediately and pause so resuming cannot move the player unexpectedly.
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        resetJoystick();
+        if (gameActive && !isPaused) togglePause();
+    }
+});

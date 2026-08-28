@@ -131,6 +131,15 @@ class MainActivity : ComponentActivity() {
     // audio context are properly suspended when the app is backgrounded,
     // preventing audio/timer runaway and incorrect dt on resume.
     override fun onPause() {
+        // Android can background the WebView before it dispatches touchend.
+        // Clear the virtual joystick and pause the match before timers stop.
+        webView.evaluateJavascript(
+            """
+            if (typeof resetJoystick === 'function') resetJoystick();
+            if (typeof gameActive !== 'undefined' && gameActive && !isPaused && typeof togglePause === 'function') togglePause();
+            """.trimIndent(),
+            null
+        )
         webView.onPause()
         webView.pauseTimers()
         super.onPause()

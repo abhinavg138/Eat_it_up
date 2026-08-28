@@ -11,6 +11,11 @@ const MAP_SIZE     = 3500;
 const CHUNK_SIZE   = 150;
 const INITIAL_RADIUS = 20;
 const BOT_COUNT    = 9;   // preserved — user requirement
+// Touch is direction-only. A modest mobile-only boost keeps joystick travel
+// responsive without changing bot movement or any other game balance.
+const MOBILE_MOVE_MULTIPLIER = 1.25;
+// Keeps a large hole responsive on screen as the camera pulls out.
+const MAX_ZOOM_SPEED_COMPENSATION = 2.5;
 
 // --- PERFORMANCE TIER DETECTION ---
 // Drives particle caps and shadow quality.
@@ -67,8 +72,8 @@ const BOT_RIMS = [
 
 // --- QUEST DEFINITIONS ---
 const DEFAULT_QUESTS = [
-    { id: 'eatCars',   title: 'Traffic Menace', desc: 'Eat 50 Cars/Entities',        target: 50, reward: 150 },
-    { id: 'comboKing', title: 'Combo King',     desc: 'Reach a 3.0x Combo',          target: 3,  reward: 200 },
-    { id: 'playBR',    title: 'Survivor',       desc: 'Play 3 Battle Royale matches', target: 3,  reward: 250 },
-    { id: 'eatTrain',  title: 'Unstoppable',    desc: 'Devour the Dynamic Train',     target: 1,  reward: 500 },
+    { id: 'eatCars',   title: 'Traffic Menace', desc: 'Eat 50 Cars/Entities',         target: 50, reward: 150, xp: 50 },
+    { id: 'comboKing', title: 'Combo King',     desc: 'Reach a 3.0x Combo',           target: 3,  reward: 200, xp: 60 },
+    { id: 'playBR',    title: 'Survivor',       desc: 'Play 3 Battle Royale matches', target: 3,  reward: 250, xp: 75 },
+    { id: 'eatTrain',  title: 'Unstoppable',    desc: 'Devour the Dynamic Train',     target: 1,  reward: 500, xp: 120 },
 ];

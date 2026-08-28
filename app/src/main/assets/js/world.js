@@ -117,6 +117,33 @@ function renderMap(ctx, cameraX, cameraY, halfW, halfH) {
     }
     ctx.fill();
 
+    // Road shoulders and lane-edge highlights add depth while using the
+    // same viewport-limited loops as the base road pass.
+    if (matchSettings.biome === 'city') {
+        ctx.strokeStyle = 'rgba(15,23,42,0.42)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        for (let x = firstCol; x <= right; x += BLOCK) {
+            ctx.moveTo(x - ROAD / 2, top); ctx.lineTo(x - ROAD / 2, bottom);
+            ctx.moveTo(x + ROAD / 2, top); ctx.lineTo(x + ROAD / 2, bottom);
+        }
+        for (let y = firstRow; y <= bottom; y += BLOCK) {
+            ctx.moveTo(left, y - ROAD / 2); ctx.lineTo(right, y - ROAD / 2);
+            ctx.moveTo(left, y + ROAD / 2); ctx.lineTo(right, y + ROAD / 2);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = firstCol; x <= right; x += BLOCK) {
+            ctx.moveTo(x - ROAD / 2 + 7, top); ctx.lineTo(x - ROAD / 2 + 7, bottom);
+        }
+        for (let y = firstRow; y <= bottom; y += BLOCK) {
+            ctx.moveTo(left, y - ROAD / 2 + 7); ctx.lineTo(right, y - ROAD / 2 + 7);
+        }
+        ctx.stroke();
+    }
+
     // Dashed centre lines
     if (pal.roadLine !== 'transparent') {
         ctx.strokeStyle = pal.roadLine;

@@ -215,9 +215,28 @@ class Prop {
                 ctx.fillRect(this.x - this.size / 2 - tw / 2, this.y + this.size / 2 - tw / 2, tw, tw);
                 ctx.fillRect(this.x + this.size / 2 - tw / 2, this.y + this.size / 2 - tw / 2, tw, tw);
             } else {
-                ctx.fillRect(this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
-                ctx.fillStyle = 'rgba(0,0,0,0.1)';
-                ctx.fillRect(this.x - this.size / 4, this.y - this.size / 4, this.size / 2, this.size / 2);
+                // City facades: layered roof, inset face and windows. This is
+                // only drawn for viewport-culled props and keeps LOW tier lean.
+                const half = this.size / 2;
+                ctx.fillRect(this.x - half, this.y - half, this.size, this.size);
+                ctx.fillStyle = 'rgba(255,255,255,0.15)';
+                ctx.fillRect(this.x - half + 4, this.y - half + 4, this.size - 8, Math.max(4, this.size * 0.1));
+                ctx.fillStyle = 'rgba(15,23,42,0.22)';
+                ctx.fillRect(this.x - half + 5, this.y - half + this.size * 0.2, this.size - 10, this.size * 0.75);
+                if (PERF_TIER !== 'LOW') {
+                    const cols = this.type === 'skyscraper' ? 3 : 2;
+                    const rows = this.type === 'skyscraper' ? 4 : 2;
+                    const gap = this.size / (Math.max(cols, rows) + 2);
+                    const win = Math.max(3, gap * 0.48);
+                    ctx.fillStyle = this.type === 'skyscraper' ? '#bae6fd' : '#fef3c7';
+                    for (let wx = 0; wx < cols; wx++) {
+                        for (let wy = 0; wy < rows; wy++) {
+                            ctx.globalAlpha = 0.45 + ((wx + wy + Math.floor(this.x)) % 3) * 0.2;
+                            ctx.fillRect(this.x - half + gap * (wx + 1.25), this.y - half + gap * (wy + 1.6), win, win);
+                        }
+                    }
+                    ctx.globalAlpha = 1;
+                }
             }
             ctx.restore();
         }

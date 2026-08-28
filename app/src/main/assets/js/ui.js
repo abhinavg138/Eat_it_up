@@ -49,6 +49,17 @@ function cacheUIElements() {
     UI.killCounter      = document.getElementById('killCounter');
 }
 
+function renderProgression() {
+    const level = document.getElementById('menuLevelText');
+    const fill = document.getElementById('menuXpFill');
+    const text = document.getElementById('menuXpText');
+    if (!level || !fill || !text) return;
+    const needed = xpForLevel(progression.level);
+    level.textContent = `LV. ${progression.level}`;
+    fill.style.width = `${Math.min(100, progression.xp / needed * 100)}%`;
+    text.textContent = `${progression.xp} / ${needed} XP`;
+}
+
 // Snapshot of the last leaderboard render — avoid DOM writes when unchanged
 let _lastScoreSnapshot = '';
 let _alertTimeout      = null;

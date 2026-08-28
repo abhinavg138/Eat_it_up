@@ -8,7 +8,21 @@
 
 'use strict';
 
-let questsData = JSON.parse(localStorage.getItem('holeio_quests')) || {};
+function safeParseQuests() {
+    try {
+        const item = localStorage.getItem('holeio_quests');
+        return item ? JSON.parse(item) : {};
+    } catch (e) {
+        return {};
+    }
+}
+
+const questDay = new Date().toDateString();
+let questsData = safeParseQuests();
+if (localStorage.getItem('holeio_quest_day') !== questDay) {
+    questsData = {};
+    try { localStorage.setItem('holeio_quest_day', questDay); } catch (e) {}
+}
 DEFAULT_QUESTS.forEach(q => {
     if (!questsData[q.id]) questsData[q.id] = { progress: 0, claimed: false };
 });
@@ -27,9 +41,13 @@ function saveQuests() {
 function updateQuest(id, amount, isMax = false) {
     if (questsData[id].claimed) return;
     const def = DEFAULT_QUESTS.find(q => q.id === id);
+    const wasComplete = questsData[id].progress >= def.target;
     if (isMax) questsData[id].progress = Math.max(questsData[id].progress, amount);
     else        questsData[id].progress = Math.min(questsData[id].progress + amount, def.target);
     saveQuests();
+    if (!wasComplete && questsData[id].progress >= def.target && typeof spawnAlert === 'function') {
+        spawnAlert('QUEST COMPLETE!', `${def.title} — claim your reward`);
+    }
 }
 
 /** Called from HTML button onclick="claimQuest('id')" */
@@ -43,6 +61,7 @@ window.claimQuest = function (id) {
         localStorage.setItem('holeio_coins', totalCoins.toString());
         document.getElementById('menuCoinsText').innerText = totalCoins;
         playSound('powerup');
+        grantXP(def.xp || 0, 'QUEST');
         saveQuests();
     }
 };
@@ -79,7 +98,7 @@ function renderQuests() {
                     <svg class="quest-coin-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="12" cy="12" r="10" fill="#eab308"/><text x="12" y="16" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">$</text>
                     </svg>
-                    <span>${q.reward}</span>
+                    <span>${q.reward} coins · ${q.xp || 0} XP</span>
                 </div>
             </div>
             <span class="quest-desc">${q.desc}</span>

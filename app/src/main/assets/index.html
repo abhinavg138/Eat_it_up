@@ -71,6 +71,11 @@
             </svg>
             <span id="menuCoinsText">0</span>
         </div>
+        <div class="xp-badge" aria-label="Player progression">
+            <span id="menuLevelText">LV. 1</span>
+            <div class="xp-bar"><div id="menuXpFill" class="xp-bar-fill"></div></div>
+            <span id="menuXpText">0 / 100 XP</span>
+        </div>
     </div>
 
     <!-- Three panels -->
@@ -143,7 +148,7 @@
 
     <button id="startBtn" aria-label="Start match">▶ START MATCH</button>
 
-    <p class="menu-hint">Touch &amp; drag anywhere to move your hole</p>
+    <p class="menu-hint">Touch &amp; drag anywhere to steer at full speed</p>
     <div class="menu-credit">Made by Abhinav Gupta &nbsp;|&nbsp; v2.0</div>
 
 </div><!-- /menuScreen -->
@@ -215,25 +220,25 @@
 
 </div><!-- /hud -->
 
-<!-- ===== GAME OVER SCREEN ========================================= -->
+<!-- ===== RESULTS SCREEN =========================================== -->
 <div id="gameOverScreen" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Game Over">
 
     <h2 id="endGameTitle" class="end-title end-title--over">MATCH OVER</h2>
     <div id="finalRankText" class="final-rank">You placed #1</div>
 
-    <div class="score-card">
+    <div class="score-card results-card">
         <span class="score-card__label">Final Score</span>
         <span id="finalScoreText" class="score-card__value">0</span>
-        <div class="score-card__details">
-            <div class="score-detail">
-                <span class="score-detail__label">Eaten</span>
-                <span id="finalEatenText" class="score-detail__value--blue">0</span>
-            </div>
-            <div class="score-detail">
-                <span class="score-detail__label">Coins Earned</span>
-                <span id="earnedCoinsText" class="score-detail__value--yellow">+0</span>
-            </div>
+        <div class="results-grid">
+            <span>Mass <strong id="finalMassText">0</strong></span>
+            <span>Objects <strong id="finalEatenText">0</strong></span>
+            <span>Cars <strong id="finalCarsText">0</strong></span>
+            <span>Buildings <strong id="finalBuildingsText">0</strong></span>
+            <span>Bots Eliminated <strong id="finalKillsText">0</strong></span>
+            <span>Best Combo <strong id="finalComboText">x1.0</strong></span>
+            <span>Match Time <strong id="finalDurationText">0:00</strong></span>
         </div>
+        <div class="reward-row"><span id="earnedXpText">+0 XP</span><span id="earnedCoinsText">+0 Coins</span></div>
     </div>
 
     <div class="gameover-buttons">
@@ -276,6 +281,7 @@
 <script src="js/world.js"></script>
 <script src="js/player.js"></script>
 <script src="js/input.js"></script>
+<script src="js/progression.js"></script>
 <script src="js/quests.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/renderer.js"></script>

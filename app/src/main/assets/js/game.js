@@ -50,6 +50,7 @@ function resizeCanvas() {
 let gameActive  = false;
 let isPaused    = false;
 let gameTime    = 0;
+let matchElapsed = 0;
 let lastTime    = 0;
 let animationId = null;
 
@@ -81,7 +82,8 @@ let matchSettings = {
 };
 
 // Persist across matches
-let totalCoins   = parseInt(localStorage.getItem('holeio_coins') || '0', 10);
+let totalCoins = parseInt(localStorage.getItem('holeio_coins') || '0', 10);
+if (isNaN(totalCoins) || totalCoins < 0) totalCoins = 0;
 let equippedSkin = 'classic';
 
 // ---- MOVING ENTITY SPATIAL HASH ---------------------------------
@@ -189,6 +191,7 @@ function gameLoop(timestamp) {
     animationId = requestAnimationFrame(gameLoop);
 
     if (isPaused) return; // keep loop alive but skip simulation + render
+    matchElapsed += dt / 1000;
 
     // --- Mode timer / win condition ---
     if (matchSettings.mode !== 'br') {
@@ -258,6 +261,7 @@ function startGame() {
         dynamicTrain = new DynamicTrain();
         airdrops     = [];
         playerKills  = 0;
+        matchElapsed = 0;
         _lastScoreSnapshot = '';  // force full leaderboard rebuild (ui.js global)
         UI.killCountText.innerText = '0';
 
@@ -288,10 +292,7 @@ function startGame() {
             UI.killCounter.classList.add('hidden');
         }
 
-        UI.loadingScreen.classList.add('hidden');
-        UI.hud.classList.remove('hidden');
-
-        gameActive = true;
+        gameActive = false;
         isPaused   = false;
 
         // FIX: Cancel any running BGM loop and any running rAF loop
@@ -316,8 +317,31 @@ function startGame() {
             scheduleBGM();
         }
 
-        animationId = requestAnimationFrame(gameLoop);
-    }, 800);
+        runCountdown();
+    }, 250);
+}
+
+function runCountdown() {
+    const title = document.querySelector('.loading-title');
+    const steps = ['3', '2', '1', 'GO!'];
+    let index = 0;
+    UI.loadingScreen.classList.remove('hidden');
+    const tick = () => {
+        title.textContent = steps[index];
+        if (index++ < steps.length - 1) {
+            setTimeout(tick, 550);
+            return;
+        }
+        setTimeout(() => {
+            title.textContent = 'Generating World';
+            UI.loadingScreen.classList.add('hidden');
+            UI.hud.classList.remove('hidden');
+            gameActive = true;
+            lastTime = performance.now();
+            animationId = requestAnimationFrame(gameLoop);
+        }, 350);
+    };
+    tick();
 }
 
 // ---- END GAME ---------------------------------------------------
@@ -330,8 +354,10 @@ function endGame() {
     UI.gameOverScreen.classList.remove('hidden');
 
     const player = holes.find(h => h.isPlayer);
-    const ranked = [...holes].filter(h => h.alive).sort((a, b) => b.score - a.score);
-    const rank   = ranked.findIndex(h => h.isPlayer) + 1;
+    const activeRanked = [...holes].filter(h => h.alive).sort((a, b) => b.score - a.score);
+    const rank = matchSettings.mode === 'br' && !player.alive
+        ? activeRanked.length + 1
+        : activeRanked.findIndex(h => h.isPlayer) + 1;
 
     const titleEl = document.getElementById('endGameTitle');
     if (!player.alive && matchSettings.mode === 'br') {
@@ -343,14 +369,27 @@ function endGame() {
     }
 
     document.getElementById('finalRankText').innerText  = `You placed #${rank}`;
-    document.getElementById('finalScoreText').innerText = player.score;
+    document.getElementById('finalScoreText').innerText = player.score.toLocaleString();
+    document.getElementById('finalMassText').innerText = Math.floor(player.area).toLocaleString();
     document.getElementById('finalEatenText').innerText = player.objectsEaten;
+    document.getElementById('finalCarsText').innerText = player.carsEaten;
+    document.getElementById('finalBuildingsText').innerText = player.buildingsEaten;
+    document.getElementById('finalKillsText').innerText = player.botsEliminated;
+    document.getElementById('finalComboText').innerText = `x${player.bestCombo.toFixed(1)}`;
+    const duration = Math.floor(matchElapsed);
+    document.getElementById('finalDurationText').innerText = `${Math.floor(duration / 60)}:${(duration % 60).toString().padStart(2, '0')}`;
 
     let earned = Math.floor(player.score / 50);
     if (rank === 1) earned += 50;
     totalCoins += earned;
     localStorage.setItem('holeio_coins', totalCoins.toString());
     document.getElementById('earnedCoinsText').innerText = `+${earned}`;
+    const xpEarned = Math.floor(25 + player.score / 80 + (rank === 1 ? 40 : 0));
+    document.getElementById('earnedXpText').innerText = `+${xpEarned} XP`;
+    grantXP(xpEarned, 'MATCH');
+    recordMatchResult({ rank, score: player.score, mass: Math.floor(player.area), objects: player.objectsEaten,
+        cars: player.carsEaten, buildings: player.buildingsEaten, kills: player.botsEliminated,
+        bestCombo: player.bestCombo, duration, biome: matchSettings.biome });
     document.getElementById('menuCoinsText').innerText   = totalCoins;
 }
 
