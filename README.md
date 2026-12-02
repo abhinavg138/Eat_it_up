@@ -6,10 +6,7 @@ A fast-paced, arcade-style mobile black hole game built for Android using an off
 
 ## 📸 Screenshots
 
-<!-- Place screenshots or gameplay GIFs here -->
-| Main Menu | Active Gameplay | Battle Royale / Results |
-|:---:|:---:|:---:|
-| *(Add menu screenshot)* | *(Add gameplay screenshot)* | *(Add game over / results screenshot)* |
+> *Gameplay screenshots have not been added to the repository yet. To inspect the game locally, build and launch the debug APK on an Android device or emulator using the instructions below.*
 
 ---
 
@@ -47,8 +44,8 @@ A fast-paced, arcade-style mobile black hole game built for Android using an off
 
 ## 🛠️ Tech Stack & Architecture
 
-- **Native Wrapper:** Android `ComponentActivity` + Android `WebView`
-- **Frontend Core:** Vanilla HTML5 Canvas 2D + Vanilla JavaScript (ES6+) + CSS3
+- **Native Wrapper:** Android `ComponentActivity` + Android `WebView` (`MainActivity.kt`)
+- **Frontend Core:** Vanilla HTML5 Canvas 2D + Vanilla JavaScript (ES6+) + CSS3 (`app/src/main/assets/`)
 - **Rendering & Performance Protections:**
   - Device Pixel Ratio capped at 2.0x for optimal GPU fill-rate and battery life.
   - Viewport-culled static map and road drawing.
@@ -72,7 +69,7 @@ A fast-paced, arcade-style mobile black hole game built for Android using an off
 
 ---
 
-## 🚀 Building the Project
+## 🚀 Building & Verifying the Project
 
 ### Option A: Building with Android Studio
 
@@ -126,6 +123,16 @@ The unsigned release APK will be generated at:
 app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
+#### 4. Optional Local JavaScript Syntax Check (Node.js)
+```powershell
+# PowerShell
+Get-ChildItem "app/src/main/assets/js/*.js" | ForEach-Object { node -c $_.FullName }
+```
+```bash
+# Bash
+for f in app/src/main/assets/js/*.js; do node -c "$f"; done
+```
+
 ---
 
 ## 🔑 Generating a Signed Release APK / AAB
@@ -174,15 +181,11 @@ app/build/outputs/apk/release/app-release.apk
 
 ---
 
-## 📲 Installation Instructions for Android Users
+## 📦 Release & CI Build Status
 
-1. Download the `app-debug.apk` (or signed `app-release.apk`) from the GitHub repository's **Releases** tab or CI artifacts.
-2. Transfer or download the `.apk` file onto your Android device.
-3. Open your device's **Files** or **Downloads** app and tap the APK file.
-4. If prompted:
-   - Allow your browser or file manager to **"Install unknown apps"** in Android Settings.
-   - If Google Play Protect warns about an unverified developer, tap **"More details" → "Install anyway"**.
-5. Tap **Install** and launch **Eat It Up**!
+- **GitHub Releases:** No prebuilt `.apk` or `.aab` release has been published in **Releases** yet.
+- **GitHub Actions CI (`.github/workflows/build.yml`):** Automatically validates the Gradle Wrapper and compiles `app-debug.apk` on pushes to `main` (artifacts are retained by GitHub Actions for 14 days).
+- **Installing on Device:** Build `app-debug.apk` locally with `./gradlew assembleDebug` (or download a recent CI run artifact if within the 14-day retention window) and install via `adb install app/build/outputs/apk/debug/app-debug.apk` or device file transfer.
 
 ---
 
@@ -191,10 +194,10 @@ app/build/outputs/apk/release/app-release.apk
 - **Single-Player Only:** AI bots are simulated locally; there is no online multiplayer networking.
 - **Portrait Orientation:** The game layout and HUD are intentionally locked to vertical portrait orientation for one-handed mobile play.
 - **Local Storage:** Career statistics and quest progress are stored in device-local storage and will reset if app data is cleared.
+- **No Prebuilt Release Binary Yet:** No tagged GitHub Release APK/AAB is currently attached to the repository.
 
 ---
 
 ## 📄 License
 
 This project is open source and licensed under the [MIT License](LICENSE).
-Feel free to use, modify, and distribute according to the license terms.
